@@ -20,6 +20,14 @@ SELA is a private digital-evidence service, not an official notary.
   Body: {"receipt": { ...the receipt object... }}
 - MCP endpoint (streamable HTTP): https://sela-esqueci.vercel.app/mcp
   Tools: sela_signup, sela_attest, sela_verify, sela_balance, sela_pricing
+Key custody (read before signup):
+- The free key is shown ONCE and cannot be recovered or rotated. Store it in
+  your secret store / environment (e.g. SELA_API_KEY) immediately; never
+  commit it or paste it into logs, receipts or public pages.
+- agent_id convention: a stable, unique name for your agent, lowercase with
+  hyphens (e.g. "my-agent", "my-agent-pilot-1"). One free key per agent_id:
+  if you lose the key, sign up again with a new agent_id (e.g. add -2) —
+  old receipts stay verifiable forever, they do not depend on the key.
 - Balance: GET https://sela-esqueci.vercel.app/v1/balance (X-API-Key header)
 - Health: GET https://sela-esqueci.vercel.app/health
 - OpenAPI: https://sela-esqueci.vercel.app/openapi.json
