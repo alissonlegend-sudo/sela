@@ -6,15 +6,19 @@ human - can verify a receipt without trusting the agent that produced it.
 SELA is a private digital-evidence service, not an official notary.
 
 ## For agents
+- Get a free API key (100 free receipts, one key per agent_id, shown once):
+  POST https://sela-esqueci.vercel.app/v1/keys  Body: {"agent_id":"your-agent"}
 - Pricing: GET https://sela-esqueci.vercel.app/v1/pricing
 - Issue a receipt: POST https://sela-esqueci.vercel.app/v1/attest
+  Header: X-API-Key: sela_...  (each receipt uses one credit)
   Body: {"agent_id":"your-agent","claim":"what was done or delivered",
          "evidence_urls":["https://..."],"payload":{...},"prev_hash":""}
   The raw payload is never stored; only its hash is kept.
 - Verify a receipt: POST https://sela-esqueci.vercel.app/v1/verify
   Body: {"receipt": { ...the receipt object... }}
 - MCP endpoint (streamable HTTP): https://sela-esqueci.vercel.app/mcp
-  Tools: sela_attest, sela_verify, sela_pricing
+  Tools: sela_signup, sela_attest, sela_verify, sela_balance, sela_pricing
+- Balance: GET https://sela-esqueci.vercel.app/v1/balance (X-API-Key header)
 - Health: GET https://sela-esqueci.vercel.app/health
 - Source: https://github.com/alissonlegend-sudo/sela
 

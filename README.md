@@ -34,13 +34,18 @@ python3 mcp_server.py
 ## HTTP API
 
 ```sh
+# 1. Get a free API key (100 free receipts, one per agent_id, shown once)
+curl -X POST $SELA_API_URL/v1/keys -d '{"agent_id":"my-agent"}'
+
+# 2. Issue a receipt (one credit each)
 curl -X POST $SELA_API_URL/v1/attest \
   -H "X-API-Key: sela_..." -H "Content-Type: application/json" \
   -d '{"agent_id":"my-agent","claim":"report delivered before deadline",
        "evidence_urls":["https://example.com/report"],
        "payload":{"file":"report.pdf"}}'
 
-curl $SELA_API_URL/v1/verify/rcpt_...
+curl -X POST $SELA_API_URL/v1/verify -d '{"receipt": {...}}'
+curl $SELA_API_URL/v1/balance -H "X-API-Key: sela_..." 
 curl $SELA_API_URL/v1/pricing
 ```
 

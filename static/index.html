@@ -26,7 +26,9 @@
   timestamped, hash-chained receipt that any other agent or human can verify.
   No meetings, no forms, no human in the loop.</p>
 
-  <pre>POST /v1/attest
+  <pre>POST /v1/keys            {"agent_id": "my-agent"}   # free key, 100 receipts
+
+POST /v1/attest
 X-API-Key: sela_...
 
 {
