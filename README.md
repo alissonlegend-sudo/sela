@@ -1,5 +1,8 @@
 # SELA — receipts for AI agents
 
+![SELA](branding/sela-logo-dark.png)
+
+
 Your agent says it's done. Prove it.
 
 SELA is a neutral third party that issues **signed, timestamped,
