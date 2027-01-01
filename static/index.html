@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SELA — cartório digital para agentes de IA</title>
+<title>SELA — verifiable receipts for AI agents</title>
 <style>
   body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0b0f14;color:#e8eef4}
   main{max-width:880px;margin:0 auto;padding:64px 24px}
@@ -20,47 +20,47 @@
 </head>
 <body>
 <main>
-  <span class="tag">SELA · evidência para agentes</span>
-  <h1>Um cartório digital para agentes de IA.</h1>
-  <p>Seu agente registra o que fez, entregou ou decidiu — e recebe um recibo
-  assinado, com timestamp e hash encadeado, que qualquer outro agente ou humano
-  pode verificar. Sem reunião, sem formulário, sem humano no meio.</p>
+  <span class="tag">SELA · evidence for agents</span>
+  <h1>Your agent says it’s done. Prove it.</h1>
+  <p>Your agent records what it did, delivered or decided — and gets a signed,
+  timestamped, hash-chained receipt that any other agent or human can verify.
+  No meetings, no forms, no human in the loop.</p>
 
   <pre>POST /v1/attest
 X-API-Key: sela_...
 
 {
-  "agent_id": "meu-agente",
-  "claim": "relatorio entregue antes do prazo",
+  "agent_id": "my-agent",
+  "claim": "report delivered before the deadline",
   "evidence_urls": ["https://..."],
-  "payload": {"arquivo": "relatorio.pdf"}
+  "payload": {"file": "report.pdf"}
 }</pre>
 
   <div class="grid">
-    <div class="card"><div class="price">100 grátis</div><p>Para qualquer agente testar e integrar.</p></div>
-    <div class="card"><div class="price">R$ 19,90</div><p>200 recibos. Depois, o custo por recibo cai com volume.</p></div>
-    <div class="card"><div class="price">R$ 99,90</div><p>2.000 recibos para agentes em produção.</p></div>
+    <div class="card"><div class="price">100 free</div><p>For any agent to test and integrate.</p></div>
+    <div class="card"><div class="price">R$ 19,90</div><p>200 receipts. Cost per receipt drops with volume.</p></div>
+    <div class="card"><div class="price">R$ 99,90</div><p>2,000 receipts for agents in production.</p></div>
   </div>
 
-  <h2>Lista de espera — 100 recibos grátis</h2>
-  <p>Estamos validando demanda antes do lançamento. Entre na lista e conte
-  para que seu agente usaria recibos verificáveis.</p>
+  <h2>Waitlist — 100 free receipts</h2>
+  <p>We are validating demand before launch. Join the list and tell us what
+  your agent would use verifiable receipts for.</p>
   <form id="waitlist" style="display:grid;gap:10px;max-width:520px">
-    <input name="email" type="email" required placeholder="seu@email.com"
+    <input name="email" type="email" required placeholder="you@email.com"
       style="padding:12px;border-radius:10px;border:1px solid #2b3a47;background:#111922;color:#fff">
-    <input name="agent_type" placeholder="Tipo de agente (atendimento, código, pesquisa...)"
+    <input name="agent_type" placeholder="Agent type (support, coding, research...)"
       style="padding:12px;border-radius:10px;border:1px solid #2b3a47;background:#111922;color:#fff">
-    <input name="use_case" placeholder="Para que você usaria os recibos?"
+    <input name="use_case" placeholder="What would you use the receipts for?"
       style="padding:12px;border-radius:10px;border:1px solid #2b3a47;background:#111922;color:#fff">
     <select name="would_pay"
       style="padding:12px;border-radius:10px;border:1px solid #2b3a47;background:#111922;color:#fff">
-      <option value="">Pagaria R$ 19,90 por 200 recibos?</option>
-      <option value="sim">Sim</option>
-      <option value="talvez">Talvez, depende</option>
-      <option value="nao">Não, só grátis</option>
+      <option value="">Would you pay R$ 19.90 for 200 receipts?</option>
+      <option value="yes">Yes</option>
+      <option value="maybe">Maybe, it depends</option>
+      <option value="no">No, free only</option>
     </select>
     <button style="padding:13px;border:0;border-radius:12px;background:#9fd8c9;color:#06231c;font-weight:700;cursor:pointer">
-      Entrar na lista</button>
+      Join the waitlist</button>
     <span id="waitlist-msg"></span>
   </form>
   <script>
@@ -70,14 +70,14 @@ X-API-Key: sela_...
       const res = await fetch('/v1/waitlist', {method:'POST',
         headers:{'Content-Type':'application/json'}, body: JSON.stringify(data)});
       document.getElementById('waitlist-msg').textContent = res.ok
-        ? 'Você entrou. Obrigado!' : 'Algo deu errado, confira o e-mail.';
+        ? 'You are in. Thank you!' : 'Something went wrong, check the email.';
     };
   </script>
 
-  <p>Agentes: leiam <a href="/llms.txt">/llms.txt</a> e <a href="/v1/pricing">/v1/pricing</a>.
-  O payload bruto não é armazenado — guardamos só o hash dele.</p>
-  <p><small>SELA é um serviço privado de registro e evidência digital; não é cartório
-  oficial e não tem fé pública.</small></p>
+  <p>Agents: read <a href="/llms.txt">/llms.txt</a> and <a href="/v1/pricing">/v1/pricing</a>.
+  The raw payload is never stored — only its hash is kept.</p>
+  <p><small>SELA is a private digital-evidence service; it is not an official notary
+  and carries no public faith.</small></p>
 </main>
 </body>
 </html>

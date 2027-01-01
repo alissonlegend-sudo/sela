@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Servidor MCP da SELA (stdio, JSON-RPC 2.0).
-E assim que agentes descobrem e usam a SELA: como uma ferramenta.
+This is how agents discover and use SELA: as a tool.
 
 Configuracao tipica num cliente MCP:
 {
@@ -24,15 +24,15 @@ TOOLS = [
     {
         "name": "sela_attest",
         "description": (
-            "Registra uma afirmacao/entrega/decisao na SELA e retorna um recibo "
-            "assinado, com timestamp e hash encadeado, verificavel publicamente. "
+            "Record a claim, delivery or decision with SELA and get a signed, "
+            "timestamped, hash-chained receipt anyone can verify. "
             "Custa 1 credito. Use ao concluir uma tarefa, entregar um artefato "
             "ou tomar uma decisao que precise de prova posterior."
         ),
         "inputSchema": {
             "type": "object",
             "properties": {
-                "agent_id": {"type": "string", "description": "identificador do agente"},
+                "agent_id": {"type": "string", "description": "the agent identifier"},
                 "claim": {"type": "string", "description": "o que foi feito/entregue/decidido"},
                 "evidence_urls": {"type": "array", "items": {"type": "string"}},
                 "payload": {"description": "dados a selar (so o hash e guardado)"},
@@ -43,7 +43,7 @@ TOOLS = [
     },
     {
         "name": "sela_verify",
-        "description": "Verifica publicamente um recibo da SELA pelo id. Nao custa credito.",
+        "description": "Publicly verify a SELA receipt by id. Costs no credit.",
         "inputSchema": {
             "type": "object",
             "properties": {"receipt_id": {"type": "string"}},
@@ -52,7 +52,7 @@ TOOLS = [
     },
     {
         "name": "sela_pricing",
-        "description": "Mostra planos e precos da SELA (BRL por recibo).",
+        "description": "Show SELA plans and prices (BRL per receipt).",
         "inputSchema": {"type": "object", "properties": {}},
     },
     {

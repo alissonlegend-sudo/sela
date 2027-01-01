@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SELA — comprar créditos</title>
+<title>SELA — buy credits</title>
 <style>
   body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0b0f14;color:#e8eef4}
   main{max-width:680px;margin:0 auto;padding:56px 24px}
@@ -16,18 +16,18 @@
 </head>
 <body>
 <main>
-  <h1>Créditos SELA</h1>
-  <p>Escolha o pacote, pague via Pix e receba sua chave de API aqui mesmo.
-  A chave aparece uma única vez — guarde-a.</p>
-  <label>E-mail</label>
-  <input id="email" type="email" placeholder="voce@empresa.com">
-  <label>Pacote</label>
+  <h1>SELA credits</h1>
+  <p>Pick a pack, pay via Pix (Brazil) and get your API key right here.
+  The key is shown only once — save it.</p>
+  <label>Email</label>
+  <input id="email" type="email" placeholder="you@company.com">
+  <label>Pack</label>
   <select id="plan">
-    <option value="starter">Starter — 200 recibos — R$ 19,90</option>
-    <option value="pro">Pro — 2.000 recibos — R$ 99,90</option>
-    <option value="scale">Scale — 20.000 recibos — R$ 499,90</option>
+    <option value="starter">Starter — 200 receipts — R$ 19.90</option>
+    <option value="pro">Pro — 2,000 receipts — R$ 99.90</option>
+    <option value="scale">Scale — 20,000 receipts — R$ 499.90</option>
   </select>
-  <button id="buy">Gerar Pix</button>
+  <button id="buy">Generate Pix code</button>
   <div id="out"></div>
   <script>
     let order = null;
@@ -38,19 +38,19 @@
         body: JSON.stringify({plan: plan.value, email: email.value, provider:'pix'})});
       order = await res.json();
       if (!res.ok) { out.innerHTML = '<pre>'+JSON.stringify(order,null,2)+'</pre>'; return; }
-      out.innerHTML = '<p>Pedido <b>'+order.order_id+'</b> — R$ '+order.amount_brl.toFixed(2)+'</p>'
+      out.innerHTML = '<p>Order <b>'+order.order_id+'</b> — R$ '+order.amount_brl.toFixed(2)+'</p>'
         + (order.pix_copia_e_cola
-            ? '<p>Pix copia e cola:</p><pre>'+order.pix_copia_e_cola+'</pre>'
-            : '<p>Pix ainda não configurado pelo operador.</p>')
-        + '<button id="claim">Já paguei — liberar minha chave</button><div id="key"></div>';
+            ? '<p>Pix copy-and-paste code:</p><pre>'+order.pix_copia_e_cola+'</pre>'
+            : '<p>Pix is not configured by the operator yet.</p>')
+        + '<button id="claim">I paid — release my key</button><div id="key"></div>';
       document.getElementById('claim').onclick = async () => {
         const r = await fetch('/v1/orders/'+order.order_id+'/claim', {method:'POST',
           headers:{'Content-Type':'application/json'},
           body: JSON.stringify({claim_token: order.claim_token})});
         const data = await r.json();
         document.getElementById('key').innerHTML = data.api_key
-          ? '<p>Sua chave (guarde agora):</p><pre>'+data.api_key+'</pre>'
-          : '<p>Pagamento ainda não confirmado. Aguarde alguns instantes e tente de novo.</p>';
+          ? '<p>Your key (save it now):</p><pre>'+data.api_key+'</pre>'
+          : '<p>Payment not confirmed yet. Wait a moment and try again.</p>';
       };
     };
   </script>

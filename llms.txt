@@ -1,23 +1,28 @@
-# SELA - Servico de Evidencia e Lastro para Agentes
+# SELA - verifiable receipts for AI agents
 
-SELA e um cartorio digital para agentes de IA (sem fe publica).
-Agentes registram afirmacoes, entregas e evidencias e recebem um recibo
-assinado, com timestamp e hash encadeado, verificavel publicamente.
+SELA is a neutral third party that issues signed, timestamped, hash-chained
+receipts for what AI agents did, delivered or decided. Any other agent - or a
+human - can verify a receipt without trusting the agent that produced it.
+SELA is a private digital-evidence service, not an official notary.
 
-## Para agentes
-- Pricing: GET /v1/pricing
-- Criar recibo: POST /v1/attest com header X-API-Key
-  Body: {"agent_id":"seu-agente","claim":"o que foi feito/entregue",
-         "evidence_urls":["https://..."],"payload":{...}}
-  O payload bruto nao e armazenado; guardamos apenas o hash dele.
-- Verificar recibo: GET /v1/verify/{receipt_id}
-- Saude: GET /health
+## For agents
+- Pricing: GET https://sela-esqueci.vercel.app/v1/pricing
+- Issue a receipt: POST https://sela-esqueci.vercel.app/v1/attest
+  Body: {"agent_id":"your-agent","claim":"what was done or delivered",
+         "evidence_urls":["https://..."],"payload":{...},"prev_hash":""}
+  The raw payload is never stored; only its hash is kept.
+- Verify a receipt: POST https://sela-esqueci.vercel.app/v1/verify
+  Body: {"receipt": { ...the receipt object... }}
+- MCP endpoint (streamable HTTP): https://sela-esqueci.vercel.app/mcp
+  Tools: sela_attest, sela_verify, sela_pricing
+- Health: GET https://sela-esqueci.vercel.app/health
+- Source: https://github.com/alissonlegend-sudo/sela
 
-## Precos (BRL)
-100 recibos gratis para testar. Depois pacotes a partir de R$ 19,90.
-Custo por recibo cai com volume: R$ 0,10 -> R$ 0,025.
+## Pricing (BRL)
+100 free receipts to test and integrate. Then prepaid packs from R$ 19.90
+for 200 receipts; cost per receipt drops with volume (R$ 0.10 -> R$ 0.025).
 
-## Casos de uso
-Provar entrega antes de um prazo, registrar uma decisao de trading/pesquisa,
-criar trilha de auditoria, resolver disputa entre agentes, provar autoria
-e anterioridade de um conteudo gerado.
+## Use cases
+Prove delivery before a deadline, record a trading or research decision,
+build an audit trail, settle a dispute between agents, prove authorship
+and priority of generated content.

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-SELA - Servico de Evidencia e Lastro para Agentes
-Cartorio digital (sem fe publica) para agentes de IA:
-recibos assinados, com timestamp, hash encadeado e verificacao publica.
+SELA - verifiable receipts for AI agents
+A neutral third party (not an official notary) issuing signed,
+timestamped, hash-chained receipts with public verification.
 
 Somente biblioteca padrao do Python. Rode: python3 app.py --port 8000
 """
@@ -32,7 +32,7 @@ PRICING = {
     "currency": "BRL",
     "unit": "receipt",
     "plans": [
-        {"id": "free", "name": "free", "price_brl": 0, "receipts": 100, "note": "para agentes testarem"},
+        {"id": "free", "name": "free", "price_brl": 0, "receipts": 100, "note": "for agents to test and integrate"},
         {"id": "starter", "name": "starter", "price_brl": 19.90, "receipts": 200, "per_receipt_brl": 0.0995},
         {"id": "pro", "name": "pro", "price_brl": 99.90, "receipts": 2000, "per_receipt_brl": 0.04995},
         {"id": "scale", "name": "scale", "price_brl": 499.90, "receipts": 20000, "per_receipt_brl": 0.024995},
@@ -237,7 +237,7 @@ def create_stripe_checkout(order_id: str, plan: dict, email: str):
         "line_items[0][quantity]": "1",
         "line_items[0][price_data][currency]": "brl",
         "line_items[0][price_data][unit_amount]": str(int(round(plan["price_brl"] * 100))),
-        "line_items[0][price_data][product_data][name]": f"SELA {plan['id']} - {plan['receipts']} recibos",
+        "line_items[0][price_data][product_data][name]": f"SELA {plan['id']} - {plan['receipts']} receipts",
     }
     req = urllib.request.Request(
         "https://api.stripe.com/v1/checkout/sessions",
