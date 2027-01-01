@@ -154,21 +154,35 @@ def _blob_req(method, path, body=None, headers=None):
         raise ValueError("storage error %s: %s" % (e.code, e.read()[:300]))
 
 
-def _key_path(key_id):
-    return "keys/" + key_id + ".json"
+def _key_path(key_id, used=0):
+    return "keys/" + key_id + "/" + str(used) + ".json"
 
 
 def _load_key(key_id):
-    q = urllib.parse.quote(_key_path(key_id), safe="")
+    prefix = urllib.parse.quote("keys/" + key_id + "/", safe="")
     last = None
     for attempt in range(2):
         try:
             listing = json.loads(_blob_req(
-                "GET", "/?prefix=" + q + "&limit=1&access=private"))
-            blobs = listing.get("blobs") or []
-            if not blobs or blobs[0].get("pathname") != _key_path(key_id):
-                return None
-            url = blobs[0].get("downloadUrl") or blobs[0]["url"]
+                "GET", "/?prefix=" + prefix + "&limit=100&access=private"))
+            blobs = [b for b in (listing.get("blobs") or [])
+                     if b.get("pathname", "").startswith("keys/" + key_id + "/")]
+            if not blobs:
+                # legacy single-file record
+                q = urllib.parse.quote("keys/" + key_id + ".json", safe="")
+                listing = json.loads(_blob_req(
+                    "GET", "/?prefix=" + q + "&limit=1&access=private"))
+                blobs = listing.get("blobs") or []
+                if not blobs:
+                    return None
+                url = blobs[0].get("downloadUrl") or blobs[0]["url"]
+            else:
+                def ver(b):
+                    try:
+                        return int(b["pathname"].rsplit("/", 1)[1][:-5])
+                    except Exception:
+                        return -1
+                url = max(blobs, key=ver).get("downloadUrl") or max(blobs, key=ver)["url"]
             sep = "&" if "?" in url else "?"
             url = url + sep + "cb=" + str(int(time.time() * 1000))
             req = urllib.request.Request(
@@ -176,13 +190,13 @@ def _load_key(key_id):
                               "Cache-Control": "no-cache"})
             with urllib.request.urlopen(req, timeout=5) as resp:
                 return json.loads(resp.read())
-        except Exception as e:  # transient storage hiccup: retry once
+        except Exception as e:
             last = e
     raise ValueError("storage temporarily unavailable, retry: %s" % last)
 
 
 def _save_key(key_id, record, overwrite=True):
-    q = urllib.parse.quote(_key_path(key_id), safe="")
+    q = urllib.parse.quote(_key_path(key_id, record.get("used", 0)), safe="")
     _blob_req("PUT", "/?pathname=" + q + "&access=private",
               body=json.dumps(record).encode(),
               headers={"access": "private",
