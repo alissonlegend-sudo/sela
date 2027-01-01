@@ -1,0 +1,33 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.alissonlegend-sudo/sela",
+  "title": "SELA — receipts for AI agents",
+  "description": "Signed, timestamped, hash-chained receipts that let AI agents prove what they did, delivered or decided. Verify publicly by link.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/alissonlegend-sudo/sela",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "sela-mcp",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "SELA_API_URL",
+          "description": "Base URL of the SELA API",
+          "isRequired": false,
+          "default": "https://sela-esqueci.vercel.app"
+        },
+        {
+          "name": "SELA_API_KEY",
+          "description": "API key with receipt credits (100 free on the waitlist)",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

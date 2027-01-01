@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sela-mcp"
+version = "0.1.0"
+description = "SELA MCP server: signed, verifiable receipts for AI agents"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[project.scripts]
+sela-mcp = "mcp_server:main"
+
+[tool.setuptools]
+py-modules = ["app", "mcp_server"]

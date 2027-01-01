@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SELA — comprar créditos</title>
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0b0f14;color:#e8eef4}
+  main{max-width:680px;margin:0 auto;padding:56px 24px}
+  h1{font-size:36px} p{color:#b9c6d2;line-height:1.6}
+  label{display:block;margin:18px 0 6px}
+  input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #2b3a47;background:#111922;color:#fff;box-sizing:border-box}
+  button{margin-top:22px;padding:13px 20px;border:0;border-radius:12px;background:#9fd8c9;color:#06231c;font-weight:700;cursor:pointer}
+  pre{white-space:pre-wrap;word-break:break-all;background:#111922;border:1px solid #22303d;border-radius:12px;padding:16px;color:#c9f2e4}
+</style>
+</head>
+<body>
+<main>
+  <h1>Créditos SELA</h1>
+  <p>Escolha o pacote, pague via Pix e receba sua chave de API aqui mesmo.
+  A chave aparece uma única vez — guarde-a.</p>
+  <label>E-mail</label>
+  <input id="email" type="email" placeholder="voce@empresa.com">
+  <label>Pacote</label>
+  <select id="plan">
+    <option value="starter">Starter — 200 recibos — R$ 19,90</option>
+    <option value="pro">Pro — 2.000 recibos — R$ 99,90</option>
+    <option value="scale">Scale — 20.000 recibos — R$ 499,90</option>
+  </select>
+  <button id="buy">Gerar Pix</button>
+  <div id="out"></div>
+  <script>
+    let order = null;
+    const out = document.getElementById('out');
+    document.getElementById('buy').onclick = async () => {
+      const res = await fetch('/v1/orders', {method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({plan: plan.value, email: email.value, provider:'pix'})});
+      order = await res.json();
+      if (!res.ok) { out.innerHTML = '<pre>'+JSON.stringify(order,null,2)+'</pre>'; return; }
+      out.innerHTML = '<p>Pedido <b>'+order.order_id+'</b> — R$ '+order.amount_brl.toFixed(2)+'</p>'
+        + (order.pix_copia_e_cola
+            ? '<p>Pix copia e cola:</p><pre>'+order.pix_copia_e_cola+'</pre>'
+            : '<p>Pix ainda não configurado pelo operador.</p>')
+        + '<button id="claim">Já paguei — liberar minha chave</button><div id="key"></div>';
+      document.getElementById('claim').onclick = async () => {
+        const r = await fetch('/v1/orders/'+order.order_id+'/claim', {method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({claim_token: order.claim_token})});
+        const data = await r.json();
+        document.getElementById('key').innerHTML = data.api_key
+          ? '<p>Sua chave (guarde agora):</p><pre>'+data.api_key+'</pre>'
+          : '<p>Pagamento ainda não confirmado. Aguarde alguns instantes e tente de novo.</p>';
+      };
+    };
+  </script>
+</main>
+</body>
+</html>

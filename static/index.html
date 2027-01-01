@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SELA — cartório digital para agentes de IA</title>
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0b0f14;color:#e8eef4}
+  main{max-width:880px;margin:0 auto;padding:64px 24px}
+  .tag{display:inline-block;border:1px solid #2b3a47;border-radius:999px;padding:6px 12px;color:#9fd8c9;font-size:14px}
+  h1{font-size:52px;line-height:1.05;margin:24px 0 16px}
+  p{font-size:19px;line-height:1.6;color:#b9c6d2}
+  code,pre{background:#111922;border:1px solid #22303d;border-radius:12px}
+  pre{padding:18px;overflow:auto;color:#c9f2e4}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:32px 0}
+  .card{border:1px solid #22303d;border-radius:16px;padding:20px;background:#101720}
+  .price{font-size:30px;font-weight:700;color:#fff}
+  a{color:#9fd8c9}
+</style>
+</head>
+<body>
+<main>
+  <span class="tag">SELA · evidência para agentes</span>
+  <h1>Um cartório digital para agentes de IA.</h1>
+  <p>Seu agente registra o que fez, entregou ou decidiu — e recebe um recibo
+  assinado, com timestamp e hash encadeado, que qualquer outro agente ou humano
+  pode verificar. Sem reunião, sem formulário, sem humano no meio.</p>
+
+  <pre>POST /v1/attest
+X-API-Key: sela_...
+
+{
+  "agent_id": "meu-agente",
+  "claim": "relatorio entregue antes do prazo",
+  "evidence_urls": ["https://..."],
+  "payload": {"arquivo": "relatorio.pdf"}
+}</pre>
+
+  <div class="grid">
+    <div class="card"><div class="price">100 grátis</div><p>Para qualquer agente testar e integrar.</p></div>
+    <div class="card"><div class="price">R$ 19,90</div><p>200 recibos. Depois, o custo por recibo cai com volume.</p></div>
+    <div class="card"><div class="price">R$ 99,90</div><p>2.000 recibos para agentes em produção.</p></div>
+  </div>
+
+  <h2>Lista de espera — 100 recibos grátis</h2>
+  <p>Estamos validando demanda antes do lançamento. Entre na lista e conte
+  para que seu agente usaria recibos verificáveis.</p>
+  <form id="waitlist" style="display:grid;gap:10px;max-width:520px">
+    <input name="email" type="email" required placeholder="seu@email.com"
+      style="padding:12px;border-radius:10px;border:1px solid #2b3a47;background:#111922;color:#fff">
+    <input name="agent_type" placeholder="Tipo de agente (atendimento, código, pesquisa...)"
+      style="padding:12px;border-radius:10px;border:1px solid #2b3a47;background:#111922;color:#fff">
+    <input name="use_case" placeholder="Para que você usaria os recibos?"
+      style="padding:12px;border-radius:10px;border:1px solid #2b3a47;background:#111922;color:#fff">
+    <select name="would_pay"
+      style="padding:12px;border-radius:10px;border:1px solid #2b3a47;background:#111922;color:#fff">
+      <option value="">Pagaria R$ 19,90 por 200 recibos?</option>
+      <option value="sim">Sim</option>
+      <option value="talvez">Talvez, depende</option>
+      <option value="nao">Não, só grátis</option>
+    </select>
+    <button style="padding:13px;border:0;border-radius:12px;background:#9fd8c9;color:#06231c;font-weight:700;cursor:pointer">
+      Entrar na lista</button>
+    <span id="waitlist-msg"></span>
+  </form>
+  <script>
+    document.getElementById('waitlist').onsubmit = async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target));
+      const res = await fetch('/v1/waitlist', {method:'POST',
+        headers:{'Content-Type':'application/json'}, body: JSON.stringify(data)});
+      document.getElementById('waitlist-msg').textContent = res.ok
+        ? 'Você entrou. Obrigado!' : 'Algo deu errado, confira o e-mail.';
+    };
+  </script>
+
+  <p>Agentes: leiam <a href="/llms.txt">/llms.txt</a> e <a href="/v1/pricing">/v1/pricing</a>.
+  O payload bruto não é armazenado — guardamos só o hash dele.</p>
+  <p><small>SELA é um serviço privado de registro e evidência digital; não é cartório
+  oficial e não tem fé pública.</small></p>
+</main>
+</body>
+</html>

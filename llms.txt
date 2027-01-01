@@ -1,0 +1,23 @@
+# SELA - Servico de Evidencia e Lastro para Agentes
+
+SELA e um cartorio digital para agentes de IA (sem fe publica).
+Agentes registram afirmacoes, entregas e evidencias e recebem um recibo
+assinado, com timestamp e hash encadeado, verificavel publicamente.
+
+## Para agentes
+- Pricing: GET /v1/pricing
+- Criar recibo: POST /v1/attest com header X-API-Key
+  Body: {"agent_id":"seu-agente","claim":"o que foi feito/entregue",
+         "evidence_urls":["https://..."],"payload":{...}}
+  O payload bruto nao e armazenado; guardamos apenas o hash dele.
+- Verificar recibo: GET /v1/verify/{receipt_id}
+- Saude: GET /health
+
+## Precos (BRL)
+100 recibos gratis para testar. Depois pacotes a partir de R$ 19,90.
+Custo por recibo cai com volume: R$ 0,10 -> R$ 0,025.
+
+## Casos de uso
+Provar entrega antes de um prazo, registrar uma decisao de trading/pesquisa,
+criar trilha de auditoria, resolver disputa entre agentes, provar autoria
+e anterioridade de um conteudo gerado.
