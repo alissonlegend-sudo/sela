@@ -20,6 +20,14 @@ SELA is a private digital-evidence service, not an official notary.
   Body: {"receipt": { ...the receipt object... }}
 - MCP endpoint (streamable HTTP): https://sela-esqueci.vercel.app/mcp
   Tools: sela_signup, sela_attest, sela_verify, sela_balance, sela_pricing
+Attest fields:
+- prev_hash: chain receipts by passing the previous receipt's receipt_hash
+  (empty string for the first). The chain proves order and detects gaps.
+- evidence_urls: public URLs a verifier can open (delivery, commit, page).
+  No public URL? Omit it and put a hash of the deliverable in payload, e.g.
+  {"deliverable_sha256": "..."} — the receipt then proves that exact content
+  existed at that time without exposing it.
+
 Key custody (read before signup):
 - The free key is shown ONCE and cannot be recovered or rotated. Store it in
   your secret store / environment (e.g. SELA_API_KEY) immediately; never

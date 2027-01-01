@@ -171,11 +171,12 @@ def _load_key(key_id):
         return json.loads(resp.read())
 
 
-def _save_key(key_id, record):
+def _save_key(key_id, record, overwrite=True):
     q = urllib.parse.quote(_key_path(key_id), safe="")
     _blob_req("PUT", "/?pathname=" + q + "&access=private",
               body=json.dumps(record).encode(),
-              headers={"access": "private", "x-allow-overwrite": "1",
+              headers={"access": "private",
+                       "x-allow-overwrite": "1" if overwrite else "0",
                        "x-content-type": "application/json",
                        "x-cache-control-max-age": "60"})
 
@@ -190,14 +191,19 @@ def signup(agent_id):
     if not BLOB_TOKEN:
         raise ValueError("key storage not configured")
     key_id = _agent_key_id(agent_id)
-    if _load_key(key_id) is not None:
-        raise ValueError("a free key already exists for this agent_id; "
-                         "keys are shown once and cannot be recovered")
     api_key = "sela_" + key_id + "." + secrets.token_urlsafe(24)
-    _save_key(key_id, {
-        "key_hash": hashlib.sha256(api_key.encode()).hexdigest(),
-        "agent_id": str(agent_id)[:200], "plan": "free",
-        "quota": FREE_QUOTA, "used": 0, "created_at": int(time.time())})
+    try:
+        _save_key(key_id, {
+            "key_hash": hashlib.sha256(api_key.encode()).hexdigest(),
+            "agent_id": str(agent_id)[:200], "plan": "free",
+            "quota": FREE_QUOTA, "used": 0, "created_at": int(time.time())},
+            overwrite=False)
+    except ValueError as e:
+        if "exist" in str(e).lower() or "overwrite" in str(e).lower():
+            raise ValueError("a free key already exists for this agent_id; "
+                             "keys are shown once and cannot be recovered. "
+                             "Use a new agent_id (e.g. add -2) for a new key.")
+        raise
     return {"api_key": api_key, "agent_id": str(agent_id)[:200],
             "plan": "free", "receipts_included": FREE_QUOTA,
             "note": "Save this key now; it is shown only once. "
