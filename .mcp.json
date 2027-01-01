@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "sela": { "url": "https://sela-esqueci.vercel.app/mcp" }
+  }
+}

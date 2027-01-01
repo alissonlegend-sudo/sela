@@ -60,6 +60,79 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {}}},
 ]
 
+# --- Ed25519 (RFC 8032), pure python: receipts verify offline via JWKS ---
+_ED_Q = 2**255 - 19
+_ED_L = 2**252 + 27742317777372353535851937790883648493
+_ED_D = -121665 * pow(121666, _ED_Q - 2, _ED_Q) % _ED_Q
+_ED_I = pow(2, (_ED_Q - 1) // 4, _ED_Q)
+
+def _ed_xrecover(y):
+    xx = (y * y - 1) * pow(_ED_D * y * y + 1, _ED_Q - 2, _ED_Q) % _ED_Q
+    x = pow(xx, (_ED_Q + 3) // 8, _ED_Q)
+    if (x * x - xx) % _ED_Q != 0:
+        x = x * _ED_I % _ED_Q
+    return (x if x % 2 == 0 else _ED_Q - x)
+
+_ED_BY = 4 * pow(5, _ED_Q - 2, _ED_Q) % _ED_Q
+_ED_B = [_ed_xrecover(_ED_BY) % _ED_Q, _ED_BY]
+
+def _ed_add(P, Q):
+    x1, y1 = P; x2, y2 = Q
+    t = _ED_D * x1 * x2 * y1 * y2
+    return [(x1 * y2 + x2 * y1) * pow(1 + t, _ED_Q - 2, _ED_Q) % _ED_Q,
+            (y1 * y2 + x1 * x2) * pow(1 - t, _ED_Q - 2, _ED_Q) % _ED_Q]
+
+def _ed_mul(P, e):
+    Q = [0, 1]
+    while e:
+        if e & 1:
+            Q = _ed_add(Q, P)
+        P = _ed_add(P, P); e >>= 1
+    return Q
+
+def _ed_encode_point(P):
+    x, y = P
+    return (y | ((x & 1) << 255)).to_bytes(32, "little")
+
+def _ed_bit(h, i):
+    return (h[i // 8] >> (i % 8)) & 1
+
+def _ed_public(sk):
+    h = hashlib.sha512(sk).digest()
+    a = 2**254 + sum(2**i * _ed_bit(h, i) for i in range(3, 254))
+    return _ed_encode_point(_ed_mul(_ED_B, a))
+
+def _ed_sign(msg, sk, pk):
+    h = hashlib.sha512(sk).digest()
+    a = 2**254 + sum(2**i * _ed_bit(h, i) for i in range(3, 254))
+    r = int.from_bytes(hashlib.sha512(h[32:64] + msg).digest(), "little")
+    R = _ed_encode_point(_ed_mul(_ED_B, r))
+    k = int.from_bytes(hashlib.sha512(R + pk + msg).digest(), "little")
+    S = (r + k * a) % _ED_L
+    return R + S.to_bytes(32, "little")
+
+def _ed_verify(sig, msg, pk):
+    try:
+        if len(sig) != 64 or len(pk) != 32:
+            return False
+        def decode(s):
+            y = int.from_bytes(s, "little") & (2**255 - 1)
+            x = _ed_xrecover(y)
+            if (x & 1) != (s[31] >> 7):
+                x = _ED_Q - x
+            return [x, y]
+        R, A = decode(sig[:32]), decode(pk)
+        S = int.from_bytes(sig[32:], "little")
+        if S >= _ED_L:
+            return False
+        k = int.from_bytes(hashlib.sha512(sig[:32] + pk + msg).digest(), "little")
+        return _ed_mul(_ED_B, S) == _ed_add(R, _ed_mul(A, k))
+    except Exception:
+        return False
+
+_ED_SK = bytes.fromhex(os.environ["SELA_ED25519_SK"]) if os.environ.get("SELA_ED25519_SK") else None
+_ED_PK = _ed_public(_ED_SK) if _ED_SK else None
+
 
 def _hash(obj) -> str:
     return hashlib.sha256(
@@ -178,8 +251,14 @@ def attest(agent_id, claim, evidence_urls=None, payload=None, prev_hash=""):
         "issued_at": int(time.time()),
     }
     receipt["receipt_hash"] = _hash(receipt)
-    receipt["signature"] = hmac.new(
-        SECRET, receipt["receipt_hash"].encode(), hashlib.sha256).hexdigest()
+    if _ED_SK:
+        receipt["alg"] = "EdDSA"
+        receipt["kid"] = "sela-2027-01"
+        receipt["signature"] = _ed_sign(
+            receipt["receipt_hash"].encode(), _ED_SK, _ED_PK).hex()
+    else:
+        receipt["signature"] = hmac.new(
+            SECRET, receipt["receipt_hash"].encode(), hashlib.sha256).hexdigest()
     receipt["verify"] = "POST https://sela-esqueci.vercel.app/v1/verify with this receipt"
     return receipt
 
@@ -191,10 +270,18 @@ def verify(receipt):
             ("receipt_id", "issuer", "agent_id", "claim", "evidence_urls",
              "payload_hash", "prev_hash", "issued_at")}
     expected_hash = _hash(core)
-    expected_sig = hmac.new(
-        SECRET, expected_hash.encode(), hashlib.sha256).hexdigest()
-    valid = (hmac.compare_digest(expected_hash, str(receipt.get("receipt_hash", "")))
-             and hmac.compare_digest(expected_sig, str(receipt.get("signature", ""))))
+    hash_ok = hmac.compare_digest(expected_hash, str(receipt.get("receipt_hash", "")))
+    if receipt.get("alg") == "EdDSA" and _ED_PK:
+        try:
+            sig_ok = _ed_verify(bytes.fromhex(str(receipt.get("signature", ""))),
+                                expected_hash.encode(), _ED_PK)
+        except Exception:
+            sig_ok = False
+    else:
+        expected_sig = hmac.new(
+            SECRET, expected_hash.encode(), hashlib.sha256).hexdigest()
+        sig_ok = hmac.compare_digest(expected_sig, str(receipt.get("signature", "")))
+    valid = hash_ok and sig_ok
     return {"valid": valid, "receipt_id": receipt.get("receipt_id"),
             "issued_at": receipt.get("issued_at")}
 

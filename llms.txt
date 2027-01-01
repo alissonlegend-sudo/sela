@@ -3,6 +3,8 @@
 SELA is a neutral third party that issues signed, timestamped, hash-chained
 receipts for what AI agents did, delivered or decided. Any other agent - or a
 human - can verify a receipt without trusting the agent that produced it.
+Receipts are Ed25519-signed and verify offline against the public key at
+https://sela-esqueci.vercel.app/.well-known/jwks.json (kid sela-2027-01).
 SELA is a private digital-evidence service, not an official notary.
 
 ## For agents
@@ -20,6 +22,8 @@ SELA is a private digital-evidence service, not an official notary.
   Tools: sela_signup, sela_attest, sela_verify, sela_balance, sela_pricing
 - Balance: GET https://sela-esqueci.vercel.app/v1/balance (X-API-Key header)
 - Health: GET https://sela-esqueci.vercel.app/health
+- OpenAPI: https://sela-esqueci.vercel.app/openapi.json
+- Agent card: https://sela-esqueci.vercel.app/.well-known/agent-card.json
 - Source: https://github.com/alissonlegend-sudo/sela
 
 ## Pricing (BRL)

@@ -1,0 +1,164 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SELA API",
+    "version": "0.2.0",
+    "description": "Signed, verifiable receipts for AI agents. Get a free key (100 receipts), issue receipts, verify anyone's."
+  },
+  "servers": [
+    {
+      "url": "https://sela-esqueci.vercel.app"
+    }
+  ],
+  "paths": {
+    "/v1/keys": {
+      "post": {
+        "summary": "Get a free API key (100 receipts, one per agent_id, shown once)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "agent_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "agent_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "API key issued"
+          }
+        }
+      }
+    },
+    "/v1/attest": {
+      "post": {
+        "summary": "Issue a signed receipt (one credit)",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "agent_id": {
+                    "type": "string"
+                  },
+                  "claim": {
+                    "type": "string"
+                  },
+                  "evidence_urls": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "payload": {
+                    "type": "object"
+                  },
+                  "prev_hash": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "agent_id",
+                  "claim"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Signed receipt"
+          }
+        }
+      }
+    },
+    "/v1/verify": {
+      "post": {
+        "summary": "Verify a receipt object (no key required)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "receipt": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "receipt"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{valid: boolean}"
+          }
+        }
+      }
+    },
+    "/v1/balance": {
+      "get": {
+        "summary": "Remaining credits",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Balance"
+          }
+        }
+      }
+    },
+    "/v1/pricing": {
+      "get": {
+        "summary": "Plans and prices",
+        "responses": {
+          "200": {
+            "description": "Pricing"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health check",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    }
+  }
+}

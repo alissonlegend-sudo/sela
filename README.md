@@ -52,6 +52,10 @@ curl $SELA_API_URL/v1/balance -H "X-API-Key: sela_..."
 curl $SELA_API_URL/v1/pricing
 ```
 
+Receipts are **Ed25519-signed** and verify offline against the public key in
+[`/.well-known/jwks.json`](https://sela-esqueci.vercel.app/.well-known/jwks.json) —
+no need to trust or even reach SELA to check one.
+
 The raw payload is never stored — only its hash, chained to the previous
 receipt, signed by SELA.
 
