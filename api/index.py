@@ -148,7 +148,7 @@ def _blob_req(method, path, body=None, headers=None):
                  "x-api-version": "10", "access": "private", "x-vercel-blob-access": "private",
                  **(headers or {})})
     try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with urllib.request.urlopen(req, timeout=8) as resp:
             return resp.read()
     except urllib.error.HTTPError as e:
         raise ValueError("storage error %s: %s" % (e.code, e.read()[:300]))
@@ -160,15 +160,25 @@ def _key_path(key_id):
 
 def _load_key(key_id):
     q = urllib.parse.quote(_key_path(key_id), safe="")
-    listing = json.loads(_blob_req("GET", "/?prefix=" + q + "&limit=1&access=private"))
-    blobs = listing.get("blobs") or []
-    if not blobs or blobs[0].get("pathname") != _key_path(key_id):
-        return None
-    url = blobs[0].get("downloadUrl") or blobs[0]["url"]
-    req = urllib.request.Request(
-        url, headers={"Authorization": "Bearer " + BLOB_TOKEN})
-    with urllib.request.urlopen(req, timeout=10) as resp:
-        return json.loads(resp.read())
+    last = None
+    for attempt in range(2):
+        try:
+            listing = json.loads(_blob_req(
+                "GET", "/?prefix=" + q + "&limit=1&access=private"))
+            blobs = listing.get("blobs") or []
+            if not blobs or blobs[0].get("pathname") != _key_path(key_id):
+                return None
+            url = blobs[0].get("downloadUrl") or blobs[0]["url"]
+            sep = "&" if "?" in url else "?"
+            url = url + sep + "cb=" + str(int(time.time() * 1000))
+            req = urllib.request.Request(
+                url, headers={"Authorization": "Bearer " + BLOB_TOKEN,
+                              "Cache-Control": "no-cache"})
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                return json.loads(resp.read())
+        except Exception as e:  # transient storage hiccup: retry once
+            last = e
+    raise ValueError("storage temporarily unavailable, retry: %s" % last)
 
 
 def _save_key(key_id, record, overwrite=True):
@@ -178,7 +188,7 @@ def _save_key(key_id, record, overwrite=True):
               headers={"access": "private",
                        "x-allow-overwrite": "1" if overwrite else "0",
                        "x-content-type": "application/json",
-                       "x-cache-control-max-age": "60"})
+                       "x-cache-control-max-age": "0"})
 
 
 def _agent_key_id(agent_id):
