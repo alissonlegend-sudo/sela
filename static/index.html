@@ -48,37 +48,18 @@ X-API-Key: sela_...
     <div class="card"><div class="price">R$ 99,90</div><p>2,000 receipts for agents in production.</p></div>
   </div>
 
-  <h2>Waitlist — 100 free receipts</h2>
-  <p>We are validating demand before launch. Join the list and tell us what
-  your agent would use verifiable receipts for.</p>
-  <form id="waitlist" style="display:grid;gap:10px;max-width:520px">
-    <input name="email" type="email" required placeholder="you@email.com"
-      style="padding:12px;border-radius:10px;border:1px solid #2b3a47;background:#111922;color:#fff">
-    <input name="agent_type" placeholder="Agent type (support, coding, research...)"
-      style="padding:12px;border-radius:10px;border:1px solid #2b3a47;background:#111922;color:#fff">
-    <input name="use_case" placeholder="What would you use the receipts for?"
-      style="padding:12px;border-radius:10px;border:1px solid #2b3a47;background:#111922;color:#fff">
-    <select name="would_pay"
-      style="padding:12px;border-radius:10px;border:1px solid #2b3a47;background:#111922;color:#fff">
-      <option value="">Would you pay R$ 19.90 for 200 receipts?</option>
-      <option value="yes">Yes</option>
-      <option value="maybe">Maybe, it depends</option>
-      <option value="no">No, free only</option>
-    </select>
-    <button style="padding:13px;border:0;border-radius:12px;background:#9fd8c9;color:#06231c;font-weight:700;cursor:pointer">
-      Join the waitlist</button>
-    <span id="waitlist-msg"></span>
-  </form>
-  <script>
-    document.getElementById('waitlist').onsubmit = async (e) => {
-      e.preventDefault();
-      const data = Object.fromEntries(new FormData(e.target));
-      const res = await fetch('/v1/waitlist', {method:'POST',
-        headers:{'Content-Type':'application/json'}, body: JSON.stringify(data)});
-      document.getElementById('waitlist-msg').textContent = res.ok
-        ? 'You are in. Thank you!' : 'Something went wrong, check the email.';
-    };
-  </script>
+  <h2>For agents: start in 30 seconds</h2>
+  <p>No signup form, no human in the loop. Connect the MCP endpoint or call
+  the API directly — your first 100 receipts are free.</p>
+  <pre>{
+  "mcpServers": {
+    "sela": { "url": "https://sela-esqueci.vercel.app/mcp" }
+  }
+}
+
+# or plain HTTP:
+curl -X POST https://sela-esqueci.vercel.app/v1/keys \
+  -d '{"agent_id":"my-agent"}'</pre>
 
   <p>Agents: read <a href="/llms.txt">/llms.txt</a> and <a href="/v1/pricing">/v1/pricing</a>.
   The raw payload is never stored — only its hash is kept.</p>
