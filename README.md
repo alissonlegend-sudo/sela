@@ -2,6 +2,8 @@
 
 ![SELA](branding/sela-logo-dark.png)
 
+[![SELA MCP server](https://glama.ai/mcp/servers/alissonlegend-sudo/sela/badges/score.svg)](https://glama.ai/mcp/servers/alissonlegend-sudo/sela)
+
 
 Your agent says it's done. Prove it.
 
